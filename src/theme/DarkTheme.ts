@@ -1,0 +1,57 @@
+import type { ThemeTypes } from '@/types/themeTypes/ThemeType';
+
+const PurpleThemeDark: ThemeTypes = {
+  name: 'PurpleThemeDark',
+  dark: true,
+  variables: {
+    'border-color': '#3cc998',
+    'carousel-control-size': 10
+  },
+  colors: {
+    primary: '#3cc998',
+    secondary: '#62d7ae',
+    info: '#69b9e6',
+    success: '#3cc998',
+    accent: '#f0a68f',
+    warning: '#eac16f',
+    error: '#f08a8a',
+    'on-primary': '#062117',
+    'on-secondary': '#062117',
+    'on-info': '#071e2c',
+    'on-success': '#062117',
+    'on-warning': '#2f2108',
+    'on-error': '#310f0f',
+    'on-background': '#e9f3ee',
+    'on-surface': '#e9f3ee',
+    lightprimary: '#1b382e',
+    lightsecondary: '#1b3a31',
+    lightsuccess: '#1d3a30',
+    lighterror: '#422524',
+    lightwarning: '#3e3421',
+    primaryText: '#e9f3ee',
+    secondaryText: '#c7d9d0',
+    darkprimary: '#2db488',
+    darksecondary: '#249b76',
+    borderLight: '#33473e',
+    border: '#2b4037',
+    inputBorder: '#607b70',
+    containerBg: '#0f1814',
+    surface: '#18231f',
+    'on-surface-variant': '#d2e1da',
+    facebook: '#4267b2',
+    twitter: '#1da1f2',
+    linkedin: '#0e76a8',
+    gray100: '#1d2b25',
+    primary200: '#82dfc0',
+    secondary200: '#7acbb2',
+    background: '#0f1814',
+    overlay: '#17251f',
+    codeBg: '#1d3029',
+    preBg: '#0c1511',
+    code: '#e7f4ee',
+    chatMessageBubble: '#21372f',
+    mcpCardBg: '#1a2b24',
+  }
+};
+
+export { PurpleThemeDark };

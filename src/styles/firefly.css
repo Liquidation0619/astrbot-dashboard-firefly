@@ -1,0 +1,1220 @@
+/* ==========================================================================
+   AstrBot · Firefly Edition
+   A mint-fresh, light-touch visual language inspired by CuteLeaf/Firefly.
+   Design notes:
+   - No external fonts, videos, particle canvases or continuous animations.
+   - Transparent overlay mode: the wallpaper stays crisp and fixed, while the
+     cards, navigation, toolbars and floating panels are frosted glass.
+   - Only containers are blurred. The wallpaper layer itself has no filter.
+   ========================================================================== */
+
+:root {
+  --ff-accent: rgb(var(--v-theme-primary));
+  --ff-accent-strong: rgb(var(--v-theme-darkprimary));
+  --ff-accent-text: rgb(var(--v-theme-darkprimary));
+  --ff-accent-soft: rgba(var(--v-theme-primary), 0.1);
+  --ff-accent-soft-strong: rgba(var(--v-theme-primary), 0.17);
+  --ff-accent-ring: rgba(var(--v-theme-primary), 0.28);
+
+  --ff-page: #e7efeb;
+  --ff-page-deep: #e3ede8;
+  --ff-surface: rgba(255, 255, 255, 0.62);
+  --ff-surface-muted: rgba(255, 255, 255, 0.42);
+  --ff-elevated: rgba(252, 254, 253, 0.92);
+  --ff-glass: rgba(250, 253, 251, 0.58);
+  --ff-glass-strong: rgba(250, 253, 251, 0.78);
+  --ff-card-translucent: rgba(255, 255, 255, 0.56);
+  --ff-border: rgba(24, 42, 34, 0.11);
+  --ff-border-strong: rgba(24, 42, 34, 0.18);
+  --ff-glass-border: rgba(255, 255, 255, 0.62);
+  --ff-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  --ff-glass-blur: 22px;
+  --ff-glass-filter: blur(var(--ff-glass-blur)) saturate(1.32);
+  --ff-text: #16241d;
+  --ff-text-soft: #354d42;
+  --ff-text-muted: #586e63;
+  --ff-amber: #e6ad45;
+  --ff-amber-soft: rgba(244, 201, 107, 0.18);
+  --ff-rose: #e36f76;
+
+  --ff-shadow-sm: 0 2px 9px rgba(31, 70, 54, 0.07);
+  --ff-shadow-card: 0 8px 26px rgba(31, 70, 54, 0.065), 0 1px 2px rgba(31, 70, 54, 0.035);
+  --ff-shadow-float: 0 20px 52px rgba(24, 63, 47, 0.16), 0 3px 10px rgba(24, 63, 47, 0.06);
+
+  --ff-font-ui: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --ff-font-display: "Zen Maru Gothic", "Aptos Display", "Segoe UI Variable Display",
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+    sans-serif;
+  --ff-font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  --ff-accent: rgb(var(--v-theme-primary));
+  --ff-accent-strong: rgb(var(--v-theme-secondary));
+  --ff-accent-text: #5bd3ac;
+  --ff-accent-soft: rgba(var(--v-theme-primary), 0.12);
+  --ff-accent-soft-strong: rgba(var(--v-theme-primary), 0.2);
+  --ff-accent-ring: rgba(var(--v-theme-primary), 0.32);
+
+  --ff-page: #0b1410;
+  --ff-page-deep: #0b120f;
+  --ff-surface: rgba(18, 30, 24, 0.64);
+  --ff-surface-muted: rgba(255, 255, 255, 0.055);
+  --ff-elevated: rgba(17, 29, 23, 0.92);
+  --ff-glass: rgba(12, 23, 18, 0.6);
+  --ff-glass-strong: rgba(13, 24, 19, 0.8);
+  --ff-card-translucent: rgba(17, 29, 23, 0.6);
+  --ff-border: rgba(227, 244, 236, 0.12);
+  --ff-border-strong: rgba(227, 244, 236, 0.2);
+  --ff-glass-border: rgba(255, 255, 255, 0.13);
+  --ff-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --ff-text: #e9f3ee;
+  --ff-text-soft: #c4d7ce;
+  --ff-text-muted: #90a59b;
+  --ff-amber: #efc773;
+  --ff-amber-soft: rgba(239, 199, 115, 0.13);
+
+  --ff-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --ff-shadow-card: 0 14px 34px rgba(0, 0, 0, 0.26), 0 1px 2px rgba(0, 0, 0, 0.18);
+  --ff-shadow-float: 0 22px 56px rgba(0, 0, 0, 0.42), 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+html,
+body {
+  background: var(--ff-page);
+  color: var(--ff-text);
+}
+
+body {
+  font-family: var(--ff-font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(var(--v-theme-primary), 0.24);
+  color: var(--ff-text);
+}
+
+:focus-visible {
+  outline-color: var(--ff-accent) !important;
+}
+
+.v-application {
+  font-family: var(--ff-font-ui);
+  background: transparent !important;
+  color: var(--ff-text);
+}
+
+.v-application__wrap,
+.v-main {
+  background: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   Wallpaper stage (provided by Firefly's DesktopWallpaper/MobileWallpaper)
+   -------------------------------------------------------------------------- */
+
+.firefly-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--ff-page);
+  background-image: url("/wallpapers/firefly-mobile.avif");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 62% 32%;
+  transform: translateZ(0);
+  /* Transparent overlay mode: keep the artwork perfectly sharp. Containers
+     layered above it own every backdrop-filter in the interface. */
+  filter: none !important;
+  -webkit-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.firefly-backdrop::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  /* Firefly's overlay dim: a light veil, never a blur or an opaque fade. */
+  background: linear-gradient(
+    180deg,
+    rgba(238, 244, 241, 0.08) 0%,
+    rgba(238, 244, 241, 0.16) 48%,
+    rgba(238, 244, 241, 0.24) 100%
+  );
+}
+
+.firefly-backdrop__light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(255, 235, 175, 0.16), transparent 30%),
+    radial-gradient(circle at 16% 55%, rgba(167, 230, 207, 0.15), transparent 38%);
+}
+
+@media (min-width: 768px) {
+  .firefly-backdrop {
+    background-image: url("/wallpapers/firefly-day.avif");
+    background-position: 62% 34%;
+  }
+}
+
+html[data-theme="dark"] .firefly-backdrop {
+  background-image: url("/wallpapers/firefly-night.avif");
+  background-position: 65% 26%;
+}
+
+html[data-theme="dark"] .firefly-backdrop::before {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 12, 9, 0.14) 0%,
+    rgba(5, 12, 9, 0.26) 50%,
+    rgba(5, 12, 9, 0.38) 100%
+  );
+}
+
+html[data-theme="dark"] .firefly-backdrop__light {
+  background:
+    radial-gradient(circle at 86% 6%, rgba(82, 158, 197, 0.12), transparent 32%),
+    radial-gradient(circle at 30% 55%, rgba(46, 162, 126, 0.08), transparent 40%);
+}
+
+/* --------------------------------------------------------------------------
+   Shell
+   -------------------------------------------------------------------------- */
+
+.page-wrapper,
+.page-wrapper.onboarding-mode-container {
+  background: transparent !important;
+}
+
+.page-content {
+  position: relative;
+  z-index: 1;
+  padding: 10px 18px 24px !important;
+}
+
+.page-wrapper.chat-mode-container,
+.page-wrapper.fullscreen-container:not(.chat-mode-container) {
+  background: transparent !important;
+}
+
+.v-main:has(.chat-mode-container),
+.v-main:has(.fullscreen-container) {
+  background: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar — a floating Firefly profile card
+   -------------------------------------------------------------------------- */
+
+html .v-application .leftSidebar.firefly-sidebar {
+  top: 12px !important;
+  left: 12px !important;
+  height: calc(100dvh - 24px) !important;
+  overflow: hidden;
+  border: 1px solid var(--ff-glass-border) !important;
+  border-radius: 24px !important;
+  background: var(--ff-glass) !important;
+  box-shadow: var(--ff-shadow-float), var(--ff-glass-highlight) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+  user-select: none;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .v-navigation-drawer__content {
+  background: transparent !important;
+  overflow: hidden;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-container {
+  padding-top: 12px !important;
+  gap: 0;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand {
+  min-height: 46px !important;
+  padding: 0 16px 2px 18px !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand.collapsed {
+  padding: 0 16px 2px 16px !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand-title {
+  gap: 10px;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand-logo {
+  width: 26px;
+  height: 26px;
+  flex-basis: 26px;
+  color: var(--ff-accent);
+  filter: drop-shadow(0 4px 8px rgba(var(--v-theme-primary), 0.24));
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand-copy {
+  align-items: center;
+  gap: 7px;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand-name {
+  color: var(--ff-text);
+  font-family: var(--ff-font-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.dashboard-sidebar-edition {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid rgba(var(--v-theme-primary), 0.18);
+  border-radius: 999px;
+  background: var(--ff-accent-soft);
+  color: var(--ff-accent-strong);
+  font-family: var(--ff-font-ui);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand-toggle {
+  color: var(--ff-text-muted) !important;
+  border-radius: 10px !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-brand-toggle:hover {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong) !important;
+}
+
+.sidebar-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 13px 6px;
+  padding: 10px 12px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-theme-primary), 0.11);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(247, 214, 131, 0.3), transparent 42%),
+    linear-gradient(135deg, rgba(var(--v-theme-primary), 0.13), rgba(var(--v-theme-primary), 0.035));
+  white-space: nowrap;
+}
+
+.sidebar-note__glow {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 12px rgba(var(--v-theme-primary), 0.16);
+  color: var(--ff-amber);
+  font-size: 16px;
+  line-height: 1;
+}
+
+html[data-theme="dark"] .sidebar-note__glow {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-note__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sidebar-note__copy strong {
+  color: var(--ff-text);
+  font-family: var(--ff-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.sidebar-note__copy small {
+  overflow: hidden;
+  color: var(--ff-text-muted);
+  font-size: 10px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-sidebar-list {
+  padding: 4px 12px 12px !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-group-header {
+  height: 36px;
+  gap: 7px;
+  padding: 13px 10px 6px !important;
+  color: var(--ff-text-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-group-header::before {
+  width: 3px;
+  height: 10px;
+  flex: 0 0 3px;
+  border-radius: 3px;
+  background: var(--ff-accent);
+  content: "";
+  opacity: 0.8;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-group-header > span:first-child {
+  flex: 1 1 auto;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item {
+  position: relative;
+  min-height: 38px !important;
+  margin-bottom: 3px !important;
+  padding-inline-start: calc(11px + var(--indent-padding) / 2) !important;
+  border-radius: 12px !important;
+  color: var(--ff-text-soft) !important;
+  font-weight: 550;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item:hover {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong) !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item.v-list-item--active {
+  background:
+    linear-gradient(90deg, rgba(var(--v-theme-primary), 0.18), rgba(var(--v-theme-primary), 0.07)) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--v-theme-primary), 0.08);
+  color: var(--ff-accent-strong) !important;
+  font-weight: 650;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item.v-list-item--active::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ff-accent);
+  content: "";
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item.v-list-group__header,
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item.v-list-group__header.v-list-item--active {
+  background: transparent !important;
+  box-shadow: none;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item__title {
+  font-size: 13.5px;
+  font-weight: inherit;
+  letter-spacing: 0.005em;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .dashboard-nav-item .v-list-item__prepend {
+  width: 19px;
+  margin-inline-end: 11px;
+  color: currentColor;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-footer {
+  margin: 0 14px;
+  padding: 10px 0 12px !important;
+  border-top: 1px solid var(--ff-border);
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-footer-btn {
+  min-height: 38px !important;
+  padding-inline: 11px !important;
+  border-radius: 12px !important;
+  color: var(--ff-text-soft) !important;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-footer-btn:hover {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong) !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-footer-btn.v-btn--active {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong) !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .sidebar-footer-version {
+  display: inline-flex;
+  align-self: flex-start;
+  margin: 5px 0 0 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--ff-border);
+  border-radius: 999px;
+  background: var(--ff-surface-muted);
+  color: var(--ff-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+html .v-application .leftSidebar.firefly-sidebar .navigation-rail .sidebar-note,
+html .v-application .leftSidebar.firefly-sidebar.navigation-rail .sidebar-note {
+  display: none;
+}
+
+html .v-application .leftSidebar.firefly-sidebar.navigation-rail .dashboard-sidebar-brand {
+  padding-inline: 16px !important;
+}
+
+html .v-application .leftSidebar.firefly-sidebar.navigation-rail .dashboard-sidebar-list {
+  padding: 12px 10px !important;
+}
+
+@media (max-width: 959.98px) {
+  html .v-application .leftSidebar.firefly-sidebar {
+    top: 10px !important;
+    left: 10px !important;
+    height: calc(100dvh - 20px) !important;
+    border-radius: 22px !important;
+  }
+
+  /* Temporary drawers float above live content and still use frosted glass. */
+  html .v-application .leftSidebar.firefly-sidebar.v-navigation-drawer--temporary {
+    background: var(--ff-glass-strong) !important;
+    box-shadow: 0 22px 60px rgba(15, 39, 29, 0.24) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(1.35) !important;
+    backdrop-filter: blur(26px) saturate(1.35) !important;
+  }
+
+  html[data-theme="dark"] .v-application .leftSidebar.firefly-sidebar.v-navigation-drawer--temporary {
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.56) !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Header — a quiet glass control pill floating over the wallpaper
+   -------------------------------------------------------------------------- */
+
+html {
+  --astrbot-toolbar-height: 58px;
+}
+
+html .v-application .top-header,
+html .v-application .top-header.chat-mode-header,
+html .v-application .top-header.chat-mode-header.chat-mode-header--dark {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 58px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.top-header .v-toolbar__content {
+  height: 58px !important;
+  padding: 6px 22px 0 18px !important;
+}
+
+.top-header .header-actions {
+  gap: 2px;
+  padding: 4px 5px;
+  border: 1px solid var(--ff-glass-border);
+  border-radius: 999px;
+  background: var(--ff-glass);
+  box-shadow: var(--ff-shadow-sm), var(--ff-glass-highlight);
+  -webkit-backdrop-filter: var(--ff-glass-filter);
+  backdrop-filter: var(--ff-glass-filter);
+}
+
+.top-header .header-actions .v-btn {
+  height: 36px;
+  border-radius: 999px !important;
+  color: var(--ff-text-soft);
+  font-weight: 600;
+}
+
+.top-header .header-actions .v-btn:hover {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong);
+}
+
+.top-header .header-actions .mode-switch-btn {
+  min-width: 78px !important;
+  width: auto !important;
+  padding: 0 13px !important;
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong) !important;
+  font-weight: 650;
+}
+
+.top-header .header-actions .mode-switch-btn:hover {
+  background: var(--ff-accent-soft-strong) !important;
+}
+
+.top-header .header-actions .action-btn {
+  min-width: 46px !important;
+  width: auto !important;
+  padding-inline: 12px !important;
+}
+
+.top-header .header-actions .v-btn__overlay {
+  opacity: 0 !important;
+}
+
+.top-header .update-notice {
+  padding: 7px 12px;
+  border: 1px solid rgba(230, 173, 69, 0.28);
+  border-radius: 999px;
+  background: var(--ff-amber-soft);
+  color: #9a6512;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html[data-theme="dark"] .top-header .update-notice {
+  color: #f1cb82;
+}
+
+.top-header .header-menu-btn {
+  width: 40px !important;
+  height: 40px !important;
+  margin-right: 8px;
+  border: 1px solid var(--ff-glass-border);
+  border-radius: 14px !important;
+  background: var(--ff-glass) !important;
+  box-shadow: var(--ff-shadow-sm), var(--ff-glass-highlight);
+  color: var(--ff-text-soft) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter);
+  backdrop-filter: var(--ff-glass-filter);
+}
+
+.top-header .header-menu-btn:hover {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong) !important;
+}
+
+.top-header .header-caption-btns .caption-btn {
+  border-radius: 10px !important;
+}
+
+.top-header .app-header-context {
+  color: var(--ff-text);
+}
+
+/* --------------------------------------------------------------------------
+   Vuetify components — shared Firefly finish
+   -------------------------------------------------------------------------- */
+
+.v-card {
+  border-color: var(--ff-border);
+  border-radius: var(--astrbot-radius-card);
+  background-color: var(--ff-surface);
+  color: var(--ff-text);
+  -webkit-backdrop-filter: var(--ff-glass-filter);
+  backdrop-filter: var(--ff-glass-filter);
+}
+
+.v-card.v-card--variant-outlined {
+  border-color: var(--ff-border-strong);
+  background: transparent;
+}
+
+/* Transparent layout wrappers are not glass surfaces. Keeping backdrop-filter
+   off them also preserves fixed positioning for their floating children. */
+html .v-application .v-card[style*="background-color: transparent"],
+html .v-application .v-card.bg-transparent {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.v-divider {
+  border-color: var(--ff-border) !important;
+  opacity: 1;
+}
+
+.v-btn {
+  border-radius: var(--astrbot-radius-control);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.v-btn--variant-flat.bg-primary {
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-darkprimary))) !important;
+  box-shadow: 0 8px 20px rgba(var(--v-theme-primary), 0.24);
+  color: rgb(var(--v-theme-on-primary)) !important;
+}
+
+.v-btn--variant-flat.bg-primary:hover {
+  box-shadow: 0 10px 24px rgba(var(--v-theme-primary), 0.3);
+  filter: saturate(1.06);
+}
+
+.v-btn--variant-tonal {
+  font-weight: 600;
+}
+
+html .v-application .v-btn.text-primary {
+  color: var(--ff-accent-text) !important;
+}
+
+.v-btn--variant-text {
+  font-weight: 600;
+}
+
+.v-chip {
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.v-chip.v-chip--size-default {
+  min-height: 28px;
+}
+
+.v-field {
+  border-radius: var(--astrbot-radius-control);
+}
+
+.v-field--variant-outlined .v-field__outline {
+  color: rgba(var(--v-theme-on-surface), 0.22);
+}
+
+.v-field--variant-outlined:hover .v-field__outline {
+  color: rgba(var(--v-theme-on-surface), 0.36);
+}
+
+.v-field--variant-outlined.v-field--focused .v-field__outline {
+  color: rgb(var(--v-theme-primary));
+}
+
+.v-field--variant-solo-filled,
+.v-field--variant-filled {
+  background: var(--ff-surface-muted);
+  box-shadow: inset 0 0 0 1px var(--ff-border);
+}
+
+.v-field--variant-solo,
+.v-field--variant-solo-filled,
+.v-field--variant-solo-inverted {
+  border-radius: var(--astrbot-radius-control) !important;
+  box-shadow: inset 0 0 0 1px var(--ff-border) !important;
+}
+
+.v-field__input,
+.v-field__prepend-inner,
+.v-field__append-inner {
+  color: var(--ff-text);
+}
+
+.v-label.v-field-label {
+  color: var(--ff-text-muted);
+}
+
+.v-tab {
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+
+.v-tab.v-btn--variant-text {
+  color: var(--ff-text-soft);
+}
+
+.v-tab.v-tab--selected {
+  color: var(--ff-accent-strong);
+}
+
+.v-tabs .v-tab__slider {
+  border-radius: 4px;
+}
+
+.v-alert {
+  border-radius: 16px !important;
+  font-weight: 500;
+}
+
+.v-table {
+  background: transparent !important;
+  color: var(--ff-text);
+}
+
+.v-table > .v-table__wrapper {
+  border-radius: 16px;
+}
+
+.v-table thead th {
+  color: var(--ff-text-muted) !important;
+  font-size: 0.72rem;
+  font-weight: 700 !important;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.v-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.v-table tbody tr:hover {
+  background: rgba(var(--v-theme-primary), 0.045) !important;
+}
+
+.v-expansion-panel {
+  border-radius: 16px !important;
+  background: transparent !important;
+}
+
+.v-expansion-panel-title {
+  font-weight: 600;
+}
+
+.v-list-item-title {
+  font-weight: 500;
+}
+
+.v-switch .v-selection-control__input > .v-icon {
+  color: var(--ff-text-muted);
+}
+
+/* Menus, selects and popovers ------------------------------------------------- */
+
+.v-overlay.v-menu .v-overlay__content {
+  border-radius: 18px;
+}
+
+.v-overlay.v-menu .v-overlay__content > .v-card,
+.v-overlay.v-menu .v-overlay__content > .v-list,
+.v-overlay.v-menu .v-overlay__content > .v-sheet {
+  border: 1px solid var(--ff-glass-border) !important;
+  border-radius: 18px !important;
+  background: var(--ff-elevated) !important;
+  box-shadow: var(--ff-shadow-float), var(--ff-glass-highlight) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.35) !important;
+  backdrop-filter: blur(26px) saturate(1.35) !important;
+  overflow: hidden;
+}
+
+.v-overlay.v-menu .v-overlay__content > .v-list {
+  padding: 6px !important;
+}
+
+.v-overlay.v-menu .v-list-item {
+  border-radius: 12px !important;
+  color: var(--ff-text);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.v-overlay.v-menu .v-list-item:hover {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong);
+}
+
+.v-overlay.v-menu .v-list-item--active,
+.v-overlay.v-menu .v-list-item[aria-selected="true"] {
+  background: var(--ff-accent-soft) !important;
+  color: var(--ff-accent-strong) !important;
+  font-weight: 600;
+}
+
+.v-overlay__scrim {
+  background: #0d1c16 !important;
+  opacity: 0.32 !important;
+}
+
+.v-theme--PurpleThemeDark .v-overlay__scrim {
+  opacity: 0.62 !important;
+  background: #050b08 !important;
+}
+
+.v-dialog {
+  --astrbot-dialog-radius: 24px;
+  --astrbot-dialog-shadow: var(--ff-shadow-float);
+}
+
+.v-dialog > .v-overlay__content > .v-card,
+.v-dialog > .v-overlay__content > .v-sheet,
+.v-dialog > .v-overlay__content > form > .v-card,
+.v-dialog > .v-overlay__content > form > .v-sheet {
+  background: var(--ff-elevated) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.35) !important;
+  backdrop-filter: blur(28px) saturate(1.35) !important;
+}
+
+.v-overlay.v-snackbar .v-snackbar__wrapper {
+  border-radius: 16px !important;
+  box-shadow: var(--ff-shadow-float) !important;
+}
+
+.v-overlay.v-tooltip .v-overlay__content {
+  padding: 7px 10px;
+  border-radius: 9px !important;
+  background: #21332b !important;
+  box-shadow: 0 8px 22px rgba(9, 24, 18, 0.2);
+  color: #f4fbf8 !important;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .v-overlay.v-tooltip .v-overlay__content {
+  background: #e4f1eb !important;
+  color: #14231c !important;
+}
+
+.v-tooltip .v-overlay__content {
+  text-transform: none;
+}
+
+/* Toasts keep semantic backgrounds but adopt the rounded Firefly silhouette. */
+.v-overlay.v-snackbar .v-snackbar__wrapper .v-snackbar__content {
+  padding: 13px 18px;
+}
+
+/* --------------------------------------------------------------------------
+   Transparent overlay mode — frosted containers over a crisp wallpaper
+   -------------------------------------------------------------------------- */
+
+html .v-application :is(
+  .metric-card,
+  .overview-panel,
+  .overview-header,
+  .system-status-bar,
+  .stat-card,
+  .data-tabs-scroll,
+  .provider-tabs-scroll,
+  .plugin-tabs-scroll,
+  .settings-nav,
+  .settings-list-card,
+  .config-workspace__nav,
+  .config-workspace-shell > .config-toolbar-header,
+  .platform-workbench,
+  .provider-workbench,
+  .plugin-card,
+  .workspace-card,
+  .console-displayer-wrapper--workspace,
+  .market-category-chip,
+  .plugin-handler-item
+) {
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+/* ChatUI is its own fixed workspace: the sidebar floats outside the main
+   column, so glass the two children instead of putting a filter on .chat-ui
+   (which would become the containing block for its fixed drawer). */
+html .v-application .chat-ui {
+  background: transparent !important;
+}
+
+html .v-application .chat-ui .chat-main {
+  border: 1px solid var(--ff-glass-border) !important;
+  border-radius: 22px !important;
+  background: var(--ff-glass) !important;
+  box-shadow: var(--ff-shadow-card), var(--ff-glass-highlight) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+html .v-application .chat-sidebar {
+  border: 1px solid var(--ff-glass-border) !important;
+  background: var(--ff-glass) !important;
+  box-shadow: var(--ff-shadow-card), var(--ff-glass-highlight) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+@media (max-width: 720px) {
+  html .v-application .chat-ui .chat-main {
+    border-radius: 18px !important;
+  }
+}
+
+/* Floating toolbars adopt the same glass rim as the sidebar and top header. */
+html .v-application :is(.data-tabs-scroll, .provider-tabs-scroll, .plugin-tabs-scroll) {
+  border-color: var(--ff-glass-border) !important;
+  box-shadow: var(--ff-shadow-sm), var(--ff-glass-highlight) !important;
+}
+
+html .v-application :is(
+  .settings-nav,
+  .settings-list-card,
+  .config-workspace__nav,
+  .config-workspace-shell > .config-toolbar-header,
+  .platform-workbench,
+  .provider-workbench,
+  .workspace-card,
+  .console-displayer-wrapper--workspace
+) {
+  border-color: var(--ff-glass-border) !important;
+}
+
+/* Pages whose title/toolbar is not already inside a card get their own glass
+   header slab, so direct text never sits on the busy artwork. */
+html .v-application :is(
+  .settings-page__header,
+  .persona-page-header,
+  .cron-header,
+  .dashboard-header,
+  .kb-container > .page-header,
+  .extension-header-panel,
+  .extension-market-footer,
+  .settings-section__heading,
+  .section-toolbar,
+  .token-section-head
+) {
+  margin-bottom: 16px !important;
+  padding: 14px 18px !important;
+  border: 1px solid var(--ff-glass-border) !important;
+  border-radius: 20px !important;
+  background: var(--ff-glass) !important;
+  box-shadow: var(--ff-shadow-card), var(--ff-glass-highlight) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+html .v-application .extension-market-footer {
+  width: fit-content;
+  margin-inline: auto;
+  margin-bottom: 12px !important;
+  padding: 7px 16px !important;
+  border-radius: 999px !important;
+}
+
+html .v-application .market-category-row {
+  padding: 8px 12px !important;
+  border: 1px solid var(--ff-glass-border) !important;
+  border-radius: 16px !important;
+  background: var(--ff-glass) !important;
+  box-shadow: var(--ff-shadow-sm), var(--ff-glass-highlight) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+/* Long-form workspaces that own many nested cards live on one frosted sheet.
+   This guarantees empty states, section labels and helper copy stay legible
+   while the crisp wallpaper remains visible around every glass layer. */
+html .v-application :is(
+  .config-workspace__main,
+  .task-surface,
+  .kb-empty-panel,
+  .extension-empty-panel,
+  .persona-manager .main-content,
+  .persona-manager .sidebar,
+  .skills-page > .v-container,
+  .tools-page > .v-container,
+  .trace-body
+) {
+  padding: 16px 18px !important;
+  border: 1px solid var(--ff-glass-border) !important;
+  border-radius: 22px !important;
+  background: var(--ff-card-translucent) !important;
+  box-shadow: var(--ff-shadow-card), var(--ff-glass-highlight) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+html .v-application .task-surface {
+  min-height: 220px;
+}
+
+html .v-application .persona-manager .sidebar {
+  padding: 14px !important;
+}
+
+@media (max-width: 720px) {
+  html .v-application :is(
+    .config-workspace__main,
+    .task-surface,
+    .kb-empty-panel,
+    .extension-empty-panel,
+    .persona-manager .main-content,
+    .persona-manager .sidebar,
+    .skills-page > .v-container,
+    .tools-page > .v-container,
+    .trace-body
+  ) {
+    padding: 12px 12px !important;
+    border-radius: 18px !important;
+  }
+
+  html .v-application :is(.settings-page__header, .persona-page-header, .cron-header, .kb-container > .page-header, .extension-header-panel) {
+    padding: 12px 14px !important;
+    border-radius: 18px !important;
+  }
+}
+
+html .v-application :is(.trace-filter-panel, .trace-detail) {
+  border-color: var(--ff-glass-border) !important;
+  background: var(--ff-card-translucent) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+/* Custom cards that painted themselves opaque before the overlay mode existed. */
+html .v-application :is(.outlined-action-list-item, .item-card, .persona-card, .kb-card) {
+  border-color: var(--ff-glass-border) !important;
+  background-color: var(--ff-surface) !important;
+  -webkit-backdrop-filter: var(--ff-glass-filter) !important;
+  backdrop-filter: var(--ff-glass-filter) !important;
+}
+
+html .v-application :is(.outlined-action-list-item, .item-card, .persona-card, .kb-card):hover {
+  background-color: var(--ff-glass-strong) !important;
+}
+
+html .v-application .settings-main {
+  padding-right: 4px !important;
+}
+
+html .v-application .settings-section__heading {
+  margin-bottom: 14px !important;
+}
+
+/* The welcome hero keeps its tinted Firefly gradient, now frosted instead of
+   painted as a flat translucent band. */
+html .v-application .overview-header {
+  border-color: var(--ff-glass-border) !important;
+  box-shadow: 0 14px 36px rgba(10, 34, 25, 0.16), var(--ff-glass-highlight) !important;
+}
+
+/* Graceful fallback: browsers without backdrop-filter get readable near-solid
+   panes instead of low-contrast transparent ones. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --ff-surface: rgba(255, 255, 255, 0.92);
+    --ff-surface-muted: #f4f9f6;
+    --ff-glass: rgba(252, 254, 253, 0.95);
+    --ff-glass-strong: rgba(252, 254, 253, 0.98);
+    --ff-card-translucent: rgba(255, 255, 255, 0.92);
+    --ff-elevated: #fbfdfc;
+    --ff-glass-filter: none;
+  }
+
+  html[data-theme="dark"] {
+    --ff-surface: rgba(24, 35, 31, 0.94);
+    --ff-surface-muted: #1d2c26;
+    --ff-glass: rgba(22, 34, 29, 0.95);
+    --ff-glass-strong: rgba(22, 34, 29, 0.98);
+    --ff-card-translucent: rgba(25, 38, 32, 0.92);
+    --ff-elevated: #1b2923;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Small shared patterns
+   -------------------------------------------------------------------------- */
+
+.ff-section-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ff-section-bar::before {
+  width: 4px;
+  height: 1.05em;
+  border-radius: 4px;
+  background: var(--ff-accent);
+  content: "";
+}
+
+.ff-eyebrow {
+  color: var(--ff-accent-strong);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.ff-kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--ff-border-strong);
+  border-radius: 6px;
+  background: var(--ff-surface-muted);
+  color: var(--ff-text-soft);
+  font-family: var(--ff-font-mono);
+  font-size: 11px;
+}
+
+/* Keep focus rings crisp and on-brand without painting them on mouse users. */
+.v-btn:focus-visible,
+.v-field--focused .v-field__outline,
+a:focus-visible,
+button:focus-visible {
+  outline-color: var(--ff-accent) !important;
+}
+
+/* Performance: native scrollbars, no smooth-scroll hijacking. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--v-theme-primary), 0.38) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 700px) {
+  html {
+    --astrbot-toolbar-height: 54px;
+  }
+
+  html .v-application .top-header,
+  html .v-application .top-header .v-toolbar__content {
+    height: 54px !important;
+  }
+
+  .top-header .v-toolbar__content {
+    padding: 4px 12px 0 12px !important;
+  }
+
+  .page-content {
+    padding: 8px 12px 18px !important;
+  }
+
+  .top-header .header-actions {
+    padding: 3px 4px;
+  }
+
+  .top-header .header-actions .v-btn {
+    height: 34px;
+  }
+
+  .top-header .header-actions .mode-switch-btn {
+    min-width: 66px !important;
+    padding-inline: 9px !important;
+  }
+}
